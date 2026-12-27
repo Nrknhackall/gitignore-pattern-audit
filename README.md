@@ -1,6 +1,6 @@
 # Gitignore Pattern Audit
 
-Preview ignore decisions for a supplied list of relative paths without touching files. Supports comments, negation with last matching rule precedence, basename globs, slash-containing and root-anchored patterns, and directory-only rules. Reports unsupported backslash escapes as warnings.
+Preview ignore decisions for a supplied list of relative paths without touching files. Supports comments, negation with last matching rule precedence, basename globs, slash-containing and root-anchored patterns, and directory-only rules. Like Git, a negation cannot re-include a path beneath an ignored parent directory. Reports unsupported backslash escapes as warnings.
 
 ```powershell
 python gitignore_pattern_audit.py .gitignore debug.log src/cache.bin --dirs build

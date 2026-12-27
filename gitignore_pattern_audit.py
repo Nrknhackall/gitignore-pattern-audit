@@ -64,12 +64,26 @@ def evaluate(text: str, paths: list[tuple[str, bool]]) -> tuple[list[tuple[str, 
     results = []
     for raw_path, is_dir in paths:
         path = raw_path.replace("\\", "/").strip("/")
+        parts = path.split("/")
+        ignored_parent = False
+        parent_match = None
         ignored = False
         matched = None
-        for rule in rules:
-            if _matches(rule, path, is_dir):
-                ignored = not rule.negate
-                matched = ("!" if rule.negate else "") + rule.pattern
+        for index in range(1, len(parts) + 1):
+            candidate = "/".join(parts[:index])
+            candidate_is_dir = index < len(parts) or is_dir
+            if ignored_parent:
+                candidate_ignored, candidate_match = True, parent_match
+            else:
+                candidate_ignored, candidate_match = False, None
+                for rule in rules:
+                    if _matches(rule, candidate, candidate_is_dir):
+                        candidate_ignored = not rule.negate
+                        candidate_match = ("!" if rule.negate else "") + rule.pattern
+            ignored, matched = candidate_ignored, candidate_match
+            if candidate_is_dir and ignored:
+                ignored_parent = True
+                parent_match = matched
         results.append((raw_path, ignored, matched))
     return results, warnings
 
