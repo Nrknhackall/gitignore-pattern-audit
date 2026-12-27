@@ -13,6 +13,20 @@ class GitignoreAuditTests(unittest.TestCase):
         results, _ = evaluate("*.log\n!important.log\n", [("important.log", False), ("other.log", False)])
         self.assertEqual([item[1] for item in results], [False, True])
 
+    def test_negation_cannot_reinclude_below_ignored_parent(self):
+        results, _ = evaluate("build/\n!build/keep.txt\n", [("build/keep.txt", False)])
+        self.assertEqual(results, [("build/keep.txt", True, "build")])
+
+    def test_unignored_parent_allows_child_negation(self):
+        rules = "build/\n!build/\n!build/keep.txt\n"
+        results, _ = evaluate(rules, [("build/", True), ("build/keep.txt", False)])
+        self.assertEqual([item[1] for item in results], [False, False])
+
+    def test_ignored_ancestor_blocks_nested_directory_negation(self):
+        rules = "build/\n!build/sub/\n!build/sub/keep.txt\n"
+        results, _ = evaluate(rules, [("build/sub/keep.txt", False)])
+        self.assertEqual(results, [("build/sub/keep.txt", True, "build")])
+
     def test_anchored_path(self):
         results, _ = evaluate("/build/output.bin\n", [("build/output.bin", False), ("src/build/output.bin", False)])
         self.assertEqual([item[1] for item in results], [True, False])
